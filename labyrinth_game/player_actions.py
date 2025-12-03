@@ -1,6 +1,5 @@
 from labyrinth_game.constants import ROOMS
-from labyrinth_game.utils import describe_current_room
-from labyrinth_game.utils import random_event
+from labyrinth_game.utils import describe_current_room, random_event
 
 
 def show_inventory(game_state):

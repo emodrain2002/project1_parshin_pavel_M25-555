@@ -1,5 +1,6 @@
-from labyrinth_game.constants import ROOMS
 import math
+
+from labyrinth_game.constants import ROOMS
 
 _NUMBER_WORDS = {
     0: "ноль",

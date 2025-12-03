@@ -1,22 +1,19 @@
 #!/usr/bin/env python3
 
-from labyrinth_game.utils import (
-    describe_current_room,
-    get_input,
-    attempt_open_treasure,
-    solve_puzzle,
-    show_help,
-)
+from labyrinth_game.constants import COMMANDS
 from labyrinth_game.player_actions import (
     move_player,
-    take_item,
     show_inventory,
+    take_item,
     use_item,
 )
-from labyrinth_game.constants import ROOMS
-
-
-from labyrinth_game.constants import COMMANDS
+from labyrinth_game.utils import (
+    attempt_open_treasure,
+    describe_current_room,
+    get_input,
+    show_help,
+    solve_puzzle,
+)
 
 
 def process_command(game_state, command: str):
@@ -63,7 +60,8 @@ def process_command(game_state, command: str):
             show_help(COMMANDS)
         case _:
             print(
-                'Неизвестная команда. Введите команду "help" для получения списка команд.'
+                'Неизвестная команда. Введите команду "help" для получения \
+                    списка команд.'
             )
 
 
