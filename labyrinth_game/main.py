@@ -16,6 +16,9 @@ from labyrinth_game.player_actions import (
 from labyrinth_game.constants import ROOMS
 
 
+from labyrinth_game.constants import COMMANDS
+
+
 def process_command(game_state, command: str):
     parts = command.strip().split()
     if not parts:
@@ -23,6 +26,10 @@ def process_command(game_state, command: str):
 
     cmd = parts[0].lower()
     arg = parts[1].lower() if len(parts) > 1 else None
+
+    if cmd in ["north", "south", "east", "west"]:
+        move_player(game_state, cmd)
+        return
 
     match cmd:
         case "look":
@@ -53,7 +60,7 @@ def process_command(game_state, command: str):
             print("Вы покинули лабиринт. Конец игры.")
             game_state["game_over"] = True
         case "help":
-            show_help()
+            show_help(COMMANDS)
         case _:
             print(
                 'Неизвестная команда. Введите команду "help" для получения списка команд.'

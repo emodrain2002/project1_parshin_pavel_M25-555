@@ -1,6 +1,73 @@
 from labyrinth_game.constants import ROOMS
 import math
 
+_NUMBER_WORDS = {
+    0: "ноль",
+    1: "один",
+    2: "два",
+    3: "три",
+    4: "четыре",
+    5: "пять",
+    6: "шесть",
+    7: "семь",
+    8: "восемь",
+    9: "девять",
+    10: "десять",
+    11: "одиннадцать",
+    12: "двенадцать",
+    13: "тринадцать",
+    14: "четырнадцать",
+    15: "пятнадцать",
+    16: "шестнадцать",
+    17: "семнадцать",
+    18: "восемнадцать",
+    19: "девятнадцать",
+    20: "двадцать",
+    30: "тридцать",
+    40: "сорок",
+    50: "пятьдесят",
+    60: "шестьдесят",
+    70: "семьдесят",
+    80: "восемьдесят",
+    90: "девяносто",
+    100: "сто",
+}
+
+
+def _int_to_ru_word(n: int) -> str | None:
+    if n in _NUMBER_WORDS:
+        return _NUMBER_WORDS[n]
+    if 21 <= n <= 99:
+        tens = (n // 10) * 10
+        ones = n % 10
+        if tens in _NUMBER_WORDS and ones in _NUMBER_WORDS:
+            return f"{_NUMBER_WORDS[tens]} {_NUMBER_WORDS[ones]}"
+    return None
+
+
+def _normalize(s: str) -> str:
+    return s.strip().lower()
+
+
+def _answer_variants(answer: str) -> set:
+    ans = _normalize(answer)
+    variants = {ans}
+
+    try:
+        n = int(ans)
+        variants.add(str(n))
+        ru = _int_to_ru_word(n)
+        if ru:
+            variants.add(ru)
+    except ValueError:
+        for k, v in _NUMBER_WORDS.items():
+            if ans == v:
+                variants.add(str(k))
+                variants.add(v)
+                break
+
+    return variants
+
 
 def get_input(prompt="> "):
     try:
@@ -46,12 +113,15 @@ def solve_puzzle(game_state):
     print(question)
 
     user_answer = get_input("Ваш ответ: ")
+    user_norm = _normalize(user_answer)
 
-    if user_answer.lower() == answer.lower():
+    valid_variants = _answer_variants(str(answer))
+
+    if user_norm in valid_variants:
         print("Вы решили загадку!")
 
-        if room["items"]:
-            for item in room["items"]:
+        if room.get("items"):
+            for item in list(room["items"]):
                 if item not in game_state["player_inventory"]:
                     game_state["player_inventory"].append(item)
                     print(f"Вы получили предмет: {item}")
@@ -60,6 +130,11 @@ def solve_puzzle(game_state):
         room["puzzle"] = None
     else:
         print("Неверно. Попробуйте снова.")
+        if current_room_name == "trap_room":
+            try:
+                trigger_trap(game_state)
+            except NameError:
+                pass
 
 
 def attempt_open_treasure(game_state):
@@ -95,16 +170,11 @@ def attempt_open_treasure(game_state):
         print("Вы отступаете от сундука.")
 
 
-def show_help():
-    print("\nДоступные команды:")
-    print("  go <direction>  - перейти в направлении (north/south/east/west)")
-    print("  look            - осмотреть текущую комнату")
-    print("  take <item>     - поднять предмет")
-    print("  use <item>      - использовать предмет из инвентаря")
-    print("  inventory       - показать инвентарь")
-    print("  solve           - попытаться решить загадку в комнате")
-    print("  quit            - выйти из игры")
-    print("  help            - показать это сообщение")
+def show_help(COMMANDS):
+    print("\nДоступные команды:\n")
+    for cmd, desc in COMMANDS.items():
+        print(f"{cmd.ljust(16)} — {desc}")
+    print()
 
 
 def pseudo_random(seed: int, modulo: int) -> int:
@@ -140,10 +210,6 @@ def trigger_trap(game_state):
             game_state["game_over"] = True
         else:
             print("Вы чудом выжили после ловушки, урон оказался не большим.")
-
-
-from labyrinth_game.utils import pseudo_random, trigger_trap
-from labyrinth_game.constants import ROOMS
 
 
 def random_event(game_state):
