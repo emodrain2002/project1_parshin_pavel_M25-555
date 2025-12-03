@@ -5,6 +5,7 @@ from labyrinth_game.utils import (
     get_input,
     attempt_open_treasure,
     solve_puzzle,
+    show_help,
 )
 from labyrinth_game.player_actions import (
     move_player,
@@ -51,9 +52,11 @@ def process_command(game_state, command: str):
         case "exit":
             print("Вы покинули лабиринт. Конец игры.")
             game_state["game_over"] = True
+        case "help":
+            show_help()
         case _:
             print(
-                "Неизвестная команда. Доступные: go, take, look, inventory, solve, quit."
+                'Неизвестная команда. Введите команду "help" для получения списка команд.'
             )
 
 
