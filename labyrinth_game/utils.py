@@ -36,6 +36,7 @@ _NUMBER_WORDS = {
 
 
 def _int_to_ru_word(n: int) -> str | None:
+    """Преобразует число в русское слово"""
     if n in _NUMBER_WORDS:
         return _NUMBER_WORDS[n]
     if 21 <= n <= 99:
@@ -47,10 +48,12 @@ def _int_to_ru_word(n: int) -> str | None:
 
 
 def _normalize(s: str) -> str:
+    """Приводит строку к нижнему регистру и убирает пробелы с краев"""
     return s.strip().lower()
 
 
 def _answer_variants(answer: str) -> set:
+    """Возвращает все варианты ответа: цифрой или словом по-русски"""
     ans = _normalize(answer)
     variants = {ans}
 
@@ -71,6 +74,7 @@ def _answer_variants(answer: str) -> set:
 
 
 def get_input(prompt="> "):
+    """Считывает ввод пользователя"""
     try:
         input_value = input(prompt)
         return input_value.strip().lower()
@@ -80,6 +84,7 @@ def get_input(prompt="> "):
 
 
 def describe_current_room(game_state):
+    """Показывает название комнаты, описание, предметы и выходы."""
     room_name = game_state["current_room"]
     room = ROOMS[room_name]
 
@@ -101,6 +106,7 @@ def describe_current_room(game_state):
 
 
 def solve_puzzle(game_state):
+    """Показывает загадку комнаты, проверяет ответ и выдаёт предметы."""
     current_room_name = game_state["current_room"]
     room = ROOMS[current_room_name]
 
@@ -139,6 +145,7 @@ def solve_puzzle(game_state):
 
 
 def attempt_open_treasure(game_state):
+    """Обрабатывает открытие сундука"""
     current_room_name = game_state["current_room"]
     room = ROOMS[current_room_name]
 
@@ -172,6 +179,7 @@ def attempt_open_treasure(game_state):
 
 
 def show_help(COMMANDS):
+    """Показывает список доступных команд"""
     print("\nДоступные команды:\n")
     for cmd, desc in COMMANDS.items():
         print(f"{cmd.ljust(16)} — {desc}")
@@ -179,6 +187,7 @@ def show_help(COMMANDS):
 
 
 def pseudo_random(seed: int, modulo: int) -> int:
+    """Генерирует псевдослучайное число на основе синуса."""
     x = math.sin(seed * 12.9898) * 43758.5453
 
     fractional_part = x - math.floor(x)
@@ -189,6 +198,7 @@ def pseudo_random(seed: int, modulo: int) -> int:
 
 
 def trigger_trap(game_state):
+    """Обработка срабатывания ловушки"""
     print("Ловушка активирована! Пол стал дрожать...")
 
     inventory = game_state["player_inventory"]
@@ -214,6 +224,7 @@ def trigger_trap(game_state):
 
 
 def random_event(game_state):
+    """Случайные события при движении"""
     seed = game_state["steps_taken"]
     room_name = game_state["current_room"]
     room = ROOMS[room_name]

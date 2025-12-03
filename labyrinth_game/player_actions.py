@@ -3,6 +3,7 @@ from labyrinth_game.utils import describe_current_room, random_event
 
 
 def show_inventory(game_state):
+    """Показывает, что у игрока в инвентаре."""
     inventory = game_state.get("player_inventory", [])
 
     if not inventory:
@@ -15,6 +16,8 @@ def show_inventory(game_state):
 
 
 def move_player(game_state, direction):
+    """Перемещает игрока в указанную комнату, проверяет ключ для treasure_room, \
+        запускает события и описание комнаты."""
     current = game_state["current_room"]
     exits = ROOMS[current]["exits"]
 
@@ -44,6 +47,7 @@ def move_player(game_state, direction):
 
 
 def take_item(game_state, item_name):
+    """Позволяет игроку поднять предмет из комнаты и добавить его в инвентарь."""
     current = game_state["current_room"]
     room_items = ROOMS[current]["items"]
 
@@ -58,6 +62,7 @@ def take_item(game_state, item_name):
 
 
 def use_item(game_state, item_name):
+    """Использует предмет из инвентаря и выводит результат действия."""
     inventory = game_state["player_inventory"]
 
     if item_name not in inventory:

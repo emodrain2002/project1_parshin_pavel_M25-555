@@ -17,6 +17,7 @@ from labyrinth_game.utils import (
 
 
 def process_command(game_state, command: str):
+    """Разбирает введённую команду игрока и вызывает нужную функцию игры."""
     parts = command.strip().split()
     if not parts:
         return
@@ -66,6 +67,7 @@ def process_command(game_state, command: str):
 
 
 def main():
+    """Создаёт начальное состояние и запускает игру."""
     game_state = {
         "player_inventory": [],
         "current_room": "entrance",
