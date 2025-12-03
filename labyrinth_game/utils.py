@@ -1,4 +1,5 @@
 from labyrinth_game.constants import ROOMS
+import math
 
 
 def get_input(prompt="> "):
@@ -104,3 +105,75 @@ def show_help():
     print("  solve           - попытаться решить загадку в комнате")
     print("  quit            - выйти из игры")
     print("  help            - показать это сообщение")
+
+
+def pseudo_random(seed: int, modulo: int) -> int:
+    x = math.sin(seed * 12.9898) * 43758.5453
+
+    fractional_part = x - math.floor(x)
+
+    result = int(fractional_part * modulo)
+
+    return result
+
+
+def trigger_trap(game_state):
+    print("Ловушка активирована! Пол стал дрожать...")
+
+    inventory = game_state["player_inventory"]
+
+    if inventory:
+        modulo = len(inventory)
+        seed = game_state["steps_taken"]
+
+        random_index = pseudo_random(seed, modulo)
+        lost_item = inventory.pop(random_index)
+
+        print(f"Вы потеряли предмет: {lost_item}!")
+
+    else:
+        seed = game_state["steps_taken"]
+        danger_value = pseudo_random(seed, 10)
+
+        if danger_value < 3:
+            print("Вы погибли. Игра окончена.")
+            game_state["game_over"] = True
+        else:
+            print("Вы чудом выжили после ловушки, урон оказался не большим.")
+
+
+from labyrinth_game.utils import pseudo_random, trigger_trap
+from labyrinth_game.constants import ROOMS
+
+
+def random_event(game_state):
+    seed = game_state["steps_taken"]
+    room_name = game_state["current_room"]
+    room = ROOMS[room_name]
+    chance = pseudo_random(seed, 10)
+    if chance != 0:
+        return
+
+    event_type = pseudo_random(seed + 1, 3)
+
+    if event_type == 0:
+        print("Вы нашли монетку")
+        room["items"].append("coin")
+        return
+
+    if event_type == 1:
+        print("Вы слышите странный шорох позади...")
+
+        if "sword" in game_state["player_inventory"]:
+            print("Вы испугали существо и оно убежало.")
+        else:
+            print("Фух, это просто скрипнула дверь.")
+        return
+
+    if event_type == 2:
+        if room_name == "trap_room" and "torch" not in game_state["player_inventory"]:
+            print("Комната становится опасной... Вам не хватает факела!")
+            trigger_trap(game_state)
+        else:
+            print("Вы чувствуете странную дрожь, но всё успокаивается.")
+        return
