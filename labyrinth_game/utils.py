@@ -19,7 +19,7 @@ def describe_current_room(game_state):
 
     print(room["description"])
 
-    if room["items"]:
+    if not room.get("puzzle") and room["items"]:
         print("Заметные предметы:")
         for item in room["items"]:
             print(f"- {item}")

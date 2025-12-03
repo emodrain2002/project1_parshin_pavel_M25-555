@@ -49,7 +49,7 @@ def process_command(game_state, command: str):
                 attempt_open_treasure(game_state)
             else:
                 solve_puzzle(game_state)
-        case "exit":
+        case "exit" | "quit":
             print("Вы покинули лабиринт. Конец игры.")
             game_state["game_over"] = True
         case "help":
